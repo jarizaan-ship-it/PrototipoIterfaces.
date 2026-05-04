@@ -1,0 +1,809 @@
+<!DOCTYPE html>
+<html lang="es-CO">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Les Clefs Food Design — Prototipo Semana 3</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;0,700;1,300;1,400;1,600&display=swap" rel="stylesheet">
+<style>
+/* ══════════════════════════════════════════
+   DESIGN TOKENS — Sistema Visual Semana 3
+   ══════════════════════════════════════════ */
+:root {
+  --crema:      #FDFAF5;
+  --crema-2:    #F5F0E6;
+  --crema-3:    #EDE7D8;
+  --dorado:     #C49A2A;
+  --dorado-a:   rgba(196,154,42,0.15);
+  --carbon:     #1A1A1A;
+  --carbon-2:   #2C2C2C;
+  --gris-txt:   #444444;
+  --gris-sua:   #888888;
+  --blanco:     #FFFFFF;
+  --display:    'Cormorant Garamond', Georgia, serif;
+  --body:       'Poppins', system-ui, sans-serif;
+  --t:          0.32s ease;
+  --r:          3px;
+  --hh:         56px;
+  --max-w:      900px;
+}
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+html { scroll-behavior:smooth; }
+body { font-family:var(--body); font-size:15.5px; line-height:1.8; color:var(--gris-txt); background:var(--crema); }
+img { display:block; max-width:100%; }
+a { color:inherit; text-decoration:none; }
+ul { list-style:none; }
+
+/* ══ SCREENS SYSTEM ══ */
+.screen { display:none; min-height:100vh; flex-direction:column; }
+.screen.active { display:flex; }
+
+/* ══ HEADER ══ */
+header {
+  position:fixed; top:0; left:0; right:0; z-index:100;
+  height:var(--hh);
+  display:flex; align-items:center; justify-content:space-between;
+  padding:0 32px;
+  background:transparent;
+  transition:background var(--t), box-shadow var(--t);
+}
+header.scrolled { background:var(--carbon); box-shadow:0 2px 20px rgba(0,0,0,0.3); }
+.brand {
+  font-family:var(--display); font-size:1.15rem; font-weight:600; letter-spacing:2px;
+  color:var(--carbon); cursor:pointer;
+  transition:color var(--t);
+}
+header.scrolled .brand { color:var(--crema); }
+nav.desk { display:flex; gap:24px; align-items:center; }
+nav.desk a {
+  font-size:0.67rem; font-weight:500; letter-spacing:2.5px; text-transform:uppercase;
+  color:var(--carbon); opacity:0.75;
+  transition:opacity var(--t), color var(--t);
+  cursor:pointer;
+}
+nav.desk a:hover { opacity:1; color:var(--dorado); }
+header.scrolled nav.desk a { color:var(--crema); }
+header.scrolled nav.desk a:hover { color:var(--dorado); opacity:1; }
+
+/* hamburger */
+.ham { display:none; flex-direction:column; gap:5px; cursor:pointer; padding:8px; background:none; border:none; }
+.ham span { display:block; width:22px; height:1.5px; background:var(--carbon); transition:var(--t); }
+header.scrolled .ham span { background:var(--crema); }
+.ham.open span:nth-child(1) { transform:translateY(6.5px) rotate(45deg); }
+.ham.open span:nth-child(2) { opacity:0; }
+.ham.open span:nth-child(3) { transform:translateY(-6.5px) rotate(-45deg); }
+
+/* mobile panel */
+.nav-panel {
+  position:fixed; top:0; right:-100%; width:280px; height:100vh; z-index:200;
+  background:var(--carbon); padding:80px 32px 32px;
+  transition:right var(--t);
+  display:flex; flex-direction:column; gap:4px;
+}
+.nav-panel.open { right:0; }
+.nav-panel a {
+  font-size:0.75rem; font-weight:500; letter-spacing:3px; text-transform:uppercase;
+  color:var(--crema); opacity:0.7; padding:12px 0;
+  border-bottom:1px solid rgba(255,255,255,0.06);
+  transition:opacity var(--t), color var(--t);
+  cursor:pointer;
+}
+.nav-panel a:hover { opacity:1; color:var(--dorado); }
+.overlay { position:fixed; inset:0; background:rgba(0,0,0,0.5); z-index:150; display:none; }
+.overlay.show { display:block; }
+
+/* ══ HERO ══ */
+.hero {
+  min-height:100vh; display:flex; flex-direction:column; align-items:center; justify-content:center;
+  text-align:center; padding:120px 32px 80px;
+  background:var(--crema);
+  position:relative; overflow:hidden;
+}
+.hero::before {
+  content:''; position:absolute; inset:0;
+  background: radial-gradient(ellipse 60% 50% at 70% 50%, rgba(196,154,42,0.06) 0%, transparent 70%);
+  pointer-events:none;
+}
+.hero-label {
+  font-size:0.62rem; font-weight:700; letter-spacing:5px; text-transform:uppercase;
+  color:var(--dorado); margin-bottom:20px;
+}
+.hero h1 {
+  font-family:var(--display); font-size:clamp(3rem,8vw,6rem); font-weight:300; line-height:1.05;
+  color:var(--carbon); margin-bottom:8px;
+}
+.hero h1 em { font-style:italic; color:var(--dorado); }
+.hero-sub {
+  font-family:var(--display); font-size:clamp(1.1rem,3vw,1.5rem); font-style:italic;
+  color:var(--gris-sua); margin:16px 0 40px;
+}
+.hero-line { width:60px; height:1px; background:var(--dorado); margin:0 auto 40px; }
+.cta-row { display:flex; gap:16px; justify-content:center; flex-wrap:wrap; }
+
+/* ══ BOTONES ══ */
+.btn {
+  display:inline-flex; align-items:center; gap:8px;
+  padding:13px 32px; border-radius:var(--r);
+  font-family:var(--body); font-size:0.72rem; font-weight:600; letter-spacing:2.5px; text-transform:uppercase;
+  cursor:pointer; transition:all var(--t); border:none;
+}
+.btn-principal { background:var(--carbon); color:var(--crema); }
+.btn-principal:hover { background:var(--dorado); transform:translateY(-2px); box-shadow:0 6px 24px rgba(196,154,42,0.3); }
+.btn-ghost { background:transparent; color:var(--carbon); border:1px solid var(--carbon); }
+.btn-ghost:hover { border-color:var(--dorado); color:var(--dorado); transform:translateY(-2px); }
+
+/* ══ SECTIONS ══ */
+.sec {
+  padding:80px 32px;
+  max-width:var(--max-w); margin:0 auto; width:100%;
+}
+.sec-full { padding:80px 32px; background:var(--crema-2); }
+.sec-full .sec-inner { max-width:var(--max-w); margin:0 auto; }
+.label {
+  display:block; font-size:0.62rem; font-weight:700; letter-spacing:4px; text-transform:uppercase;
+  color:var(--dorado); margin-bottom:10px;
+}
+h2 { font-family:var(--display); font-size:clamp(2rem,5vw,3rem); font-weight:400; color:var(--carbon); line-height:1.15; margin-bottom:20px; }
+h3 { font-family:var(--display); font-size:1.4rem; font-weight:600; color:var(--carbon); margin-bottom:8px; }
+p.lead { font-size:1.05rem; color:var(--gris-txt); line-height:1.9; max-width:620px; }
+
+/* ══ CARDS GRID ══ */
+.grid {
+  display:grid; grid-template-columns:repeat(4,1fr); gap:32px; margin-top:40px;
+}
+.card { cursor:pointer; text-align:center; transition:transform var(--t); }
+.card:hover { transform:translateY(-6px); }
+.circle {
+  width:100%; aspect-ratio:1; border-radius:50%; overflow:hidden;
+  background:var(--crema-3); margin-bottom:16px;
+  border:1px solid var(--crema-3);
+  transition:box-shadow var(--t), border-color var(--t);
+  display:flex; align-items:center; justify-content:center;
+}
+.card:hover .circle { box-shadow:0 8px 32px rgba(196,154,42,0.22); border-color:var(--dorado); }
+.circle svg { width:40%; height:40%; opacity:0.35; }
+.card-caption h3 { font-size:1rem; margin-bottom:4px; }
+.card-caption p { font-size:0.8rem; color:var(--gris-sua); line-height:1.6; }
+
+/* ══ ACCORDION ══ */
+.svc-list { margin-top:32px; display:flex; flex-direction:column; gap:2px; }
+.svc-item { border:1px solid rgba(0,0,0,0.07); border-radius:var(--r); overflow:hidden; }
+.svc-header {
+  display:flex; justify-content:space-between; align-items:center;
+  padding:18px 24px; cursor:pointer; background:var(--crema);
+  transition:background var(--t);
+}
+.svc-header:hover { background:var(--crema-2); }
+.svc-item.open .svc-header { background:var(--crema-2); }
+.svc-hl { display:flex; align-items:center; gap:16px; }
+.svc-num { font-size:0.65rem; font-weight:700; letter-spacing:3px; color:var(--dorado); }
+.svc-header h3 { font-family:var(--display); font-size:1.2rem; font-weight:600; }
+.svc-arrow { width:18px; height:18px; transition:transform var(--t); color:var(--gris-sua); }
+.svc-item.open .svc-arrow { transform:rotate(180deg); }
+.svc-body { max-height:0; overflow:hidden; transition:max-height 0.4s ease; }
+.svc-item.open .svc-body { max-height:400px; }
+.svc-body-inner { padding:0 24px 24px; }
+.svc-body-inner p { font-size:0.9rem; color:var(--gris-txt); margin-bottom:12px; }
+.svc-body-inner ul { display:flex; flex-direction:column; gap:4px; }
+.svc-body-inner ul li { font-size:0.82rem; color:var(--gris-sua); padding-left:16px; position:relative; }
+.svc-body-inner ul li::before { content:'–'; position:absolute; left:0; color:var(--dorado); }
+
+/* ══ VIAJES BANNER ══ */
+.viajes-banner {
+  padding:100px 32px; text-align:center;
+  background: linear-gradient(135deg, var(--carbon) 0%, var(--carbon-2) 100%);
+  position:relative; overflow:hidden;
+}
+.viajes-banner::before {
+  content:''; position:absolute; inset:0;
+  background:radial-gradient(ellipse 50% 80% at 30% 50%, rgba(196,154,42,0.12), transparent);
+}
+.viajes-banner .label { color:rgba(196,154,42,0.8); }
+.viajes-banner h2 { color:var(--crema); }
+.viajes-banner p { color:rgba(253,250,245,0.65); max-width:540px; margin:0 auto 40px; }
+
+/* ══ CONTACTO ══ */
+.contact-wrap { display:grid; grid-template-columns:1fr 1fr; gap:60px; align-items:start; }
+.contact-info h3 { margin-bottom:16px; }
+.contact-info p { font-size:0.9rem; margin-bottom:24px; }
+.contact-links { display:flex; flex-direction:column; gap:10px; }
+.contact-link {
+  display:flex; align-items:center; gap:12px; padding:12px 16px;
+  border:1px solid var(--crema-3); border-radius:var(--r);
+  font-size:0.8rem; transition:border-color var(--t), transform var(--t);
+  cursor:pointer;
+}
+.contact-link:hover { border-color:var(--dorado); transform:translateX(4px); }
+.contact-link svg { width:18px; height:18px; flex-shrink:0; }
+form { display:flex; flex-direction:column; gap:16px; }
+.field-wrap { display:flex; flex-direction:column; gap:6px; }
+.field-wrap label { font-size:0.67rem; font-weight:600; letter-spacing:2px; text-transform:uppercase; color:var(--gris-sua); }
+input, textarea {
+  padding:12px 16px; border:1px solid var(--crema-3); border-radius:var(--r);
+  font-family:var(--body); font-size:0.9rem; background:var(--crema);
+  color:var(--gris-txt); transition:border-color var(--t);
+  outline:none;
+}
+input:focus, textarea:focus { border-color:var(--dorado); }
+textarea { resize:vertical; min-height:120px; }
+
+/* ══ LIGHTBOX ══ */
+.lightbox {
+  position:fixed; inset:0; z-index:300;
+  background:rgba(26,26,26,0.92);
+  backdrop-filter:blur(8px);
+  display:none; align-items:center; justify-content:center;
+  padding:32px;
+}
+.lightbox.open { display:flex; }
+.lb-box {
+  background:var(--crema); border-radius:var(--r);
+  max-width:520px; width:100%; padding:40px;
+  position:relative; text-align:center;
+}
+.lb-icon {
+  width:80px; height:80px; border-radius:50%;
+  background:var(--crema-2); margin:0 auto 24px;
+  display:flex; align-items:center; justify-content:center;
+}
+.lb-icon svg { width:36px; height:36px; }
+.lb-box h3 { margin-bottom:12px; }
+.lb-box p { font-size:0.9rem; color:var(--gris-sua); }
+.lb-close {
+  position:absolute; top:16px; right:16px;
+  background:none; border:none; cursor:pointer; font-size:1.2rem; color:var(--gris-sua);
+  transition:color var(--t);
+}
+.lb-close:hover { color:var(--dorado); }
+
+/* ══ SOCIALS ══ */
+.socials {
+  position:fixed; right:20px; bottom:60px; z-index:50;
+  display:flex; flex-direction:column; gap:10px;
+}
+.soc {
+  width:38px; height:38px; border-radius:50%;
+  display:flex; align-items:center; justify-content:center;
+  transition:transform var(--t), box-shadow var(--t);
+  cursor:pointer;
+}
+.soc:hover { transform:scale(1.15); box-shadow:0 4px 16px rgba(0,0,0,0.25); }
+.soc-fb { background:#1877F2; }
+.soc-ig { background:linear-gradient(135deg,#E1306C,#833AB4); }
+.soc-wa { background:#25D366; }
+.soc svg { width:18px; height:18px; fill:#fff; }
+
+/* ══ FOOTER ══ */
+footer {
+  background:var(--carbon); color:rgba(253,250,245,0.5);
+  text-align:center; padding:28px 32px;
+  font-size:0.78rem; letter-spacing:0.5px;
+  border-top:1px solid var(--dorado);
+}
+footer span { color:var(--dorado); }
+
+/* ══ FADE-UP ══ */
+.fade-up { opacity:0; transform:translateY(24px); transition:opacity 0.6s ease, transform 0.6s ease; }
+.fade-up.vis { opacity:1; transform:none; }
+
+/* ══ SCROLL INDICATOR ══ */
+.scroll-hint {
+  position:absolute; bottom:40px; left:50%; transform:translateX(-50%);
+  display:flex; flex-direction:column; align-items:center; gap:8px;
+  font-size:0.62rem; letter-spacing:3px; text-transform:uppercase; color:var(--gris-sua);
+}
+.scroll-dot { width:1px; height:40px; background:linear-gradient(var(--dorado), transparent); }
+
+/* ══ PAGE HEADER ══ */
+.page-hero {
+  padding:140px 32px 60px; text-align:center;
+  background:linear-gradient(to bottom, var(--crema-2), var(--crema));
+}
+
+/* ══ PROTOTYPE NOTICE ══ */
+.proto-badge {
+  position:fixed; bottom:20px; left:20px; z-index:500;
+  background:var(--carbon); color:var(--dorado);
+  font-size:0.6rem; font-weight:700; letter-spacing:2px; text-transform:uppercase;
+  padding:6px 12px; border-radius:2px; border:1px solid var(--dorado);
+  opacity:0.85;
+}
+
+/* ══ RESPONSIVE ══ */
+@media (max-width:768px) {
+  nav.desk { display:none; }
+  .ham { display:flex; }
+  .grid { grid-template-columns:1fr 1fr; gap:20px; }
+  .contact-wrap { grid-template-columns:1fr; gap:40px; }
+}
+@media (max-width:480px) {
+  .grid { grid-template-columns:1fr 1fr; }
+  h2 { font-size:2rem; }
+  .hero h1 { font-size:2.8rem; }
+}
+</style>
+</head>
+<body>
+
+<!-- ══ PROTOTYPE BADGE ══ -->
+<div class="proto-badge">Prototipo · Semana 3</div>
+
+<!-- ══ HEADER ══ -->
+<header id="hdr">
+  <div class="brand" onclick="goTo('home')">Les Clefs Food Design</div>
+  <nav class="desk">
+    <a onclick="scrollTo_('#chef')">Chef</a>
+    <a onclick="scrollTo_('#especialidades')">Especialidades</a>
+    <a onclick="goTo('portafolio')">Portafolio</a>
+    <a onclick="goTo('servicios')">Servicios</a>
+    <a onclick="scrollTo_('#viajes')">Viajes</a>
+    <a onclick="scrollTo_('#contacto')">Contacto</a>
+  </nav>
+  <button class="ham" id="ham" onclick="toggleMenu()" aria-label="Menú">
+    <span></span><span></span><span></span>
+  </button>
+</header>
+
+<!-- ══ MOBILE NAV ══ -->
+<div class="overlay" id="overlay" onclick="closeMenu()"></div>
+<nav class="nav-panel" id="panel">
+  <a onclick="scrollTo_('#chef');closeMenu()">01 · Sobre el Chef</a>
+  <a onclick="scrollTo_('#especialidades');closeMenu()">02 · Especialidades</a>
+  <a onclick="goTo('portafolio');closeMenu()">03 · Portafolio</a>
+  <a onclick="goTo('servicios');closeMenu()">04 · Servicios</a>
+  <a onclick="scrollTo_('#viajes');closeMenu()">05 · Viajes</a>
+  <a onclick="scrollTo_('#contacto');closeMenu()">06 · Contacto</a>
+</nav>
+
+<!-- ══════════════════════════════════
+     SCREEN: HOME
+══════════════════════════════════════ -->
+<div class="screen active" id="screen-home">
+
+  <!-- HERO -->
+  <section class="hero" id="home-hero">
+    <div class="hero-label">Bogotá, Colombia · Est. 2010</div>
+    <h1>Les Clefs<br><em>Food Design</em></h1>
+    <p class="hero-sub">Arte, sabor y experiencias que perduran</p>
+    <div class="hero-line"></div>
+    <div class="cta-row">
+      <button class="btn btn-principal" onclick="scrollTo_('#contacto')">Solicitar Cotización</button>
+      <button class="btn btn-ghost" onclick="goTo('portafolio')">Ver Portafolio</button>
+    </div>
+    <div class="scroll-hint">
+      <div class="scroll-dot"></div>
+      Scroll
+    </div>
+  </section>
+
+  <!-- CHEF -->
+  <section class="sec" id="chef">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:center;" class="fade-up">
+      <div>
+        <span class="label">El Artista detrás</span>
+        <h2>Chef Juan Antonio Gómez</h2>
+        <p class="lead">Más de 15 años diseñando experiencias gastronómicas de alto nivel en Colombia y el mundo. Diplomático, académico y visionario culinario.</p>
+        <div style="margin-top:28px;display:flex;gap:32px;">
+          <div style="text-align:center;">
+            <div style="font-family:var(--display);font-size:2.5rem;color:var(--dorado);font-weight:300;">15+</div>
+            <div style="font-size:0.7rem;letter-spacing:2px;text-transform:uppercase;color:var(--gris-sua);">Años</div>
+          </div>
+          <div style="text-align:center;">
+            <div style="font-family:var(--display);font-size:2.5rem;color:var(--dorado);font-weight:300;">500+</div>
+            <div style="font-size:0.7rem;letter-spacing:2px;text-transform:uppercase;color:var(--gris-sua);">Eventos</div>
+          </div>
+          <div style="text-align:center;">
+            <div style="font-family:var(--display);font-size:2.5rem;color:var(--dorado);font-weight:300;">3</div>
+            <div style="font-size:0.7rem;letter-spacing:2px;text-transform:uppercase;color:var(--gris-sua);">Marcas</div>
+          </div>
+        </div>
+      </div>
+      <div style="background:var(--crema-2);border-radius:4px;aspect-ratio:3/4;display:flex;align-items:center;justify-content:center;overflow:hidden;">
+        <svg viewBox="0 0 120 160" width="60%" opacity="0.18"><circle cx="60" cy="45" r="28" fill="#C49A2A"/><rect x="20" y="82" width="80" height="70" rx="6" fill="#C49A2A"/></svg>
+      </div>
+    </div>
+  </section>
+
+  <!-- ESPECIALIDADES -->
+  <div class="sec-full" id="especialidades">
+    <div class="sec-inner">
+      <span class="label">Maestría en cada plato</span>
+      <h2>Especialidades</h2>
+      <div class="grid">
+        <div class="card fade-up" onclick="openLb('Eventos & Catering','Celebraciones exclusivas para 20 a 500+ invitados. Menús de autor personalizados con coordinación completa.')">
+          <div class="circle">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#C49A2A" stroke-width="1.5"><path d="M3 11l19-9-9 19-2-8-8-2z"/></svg>
+          </div>
+          <div class="card-caption"><h3>Eventos & Catering</h3><p>Celebraciones premium de alto nivel</p></div>
+        </div>
+        <div class="card fade-up" onclick="openLb('Coctelería de Autor','Mixología creativa con barra móvil equipada, cócteles signature e ingredientes botánicos colombianos.')">
+          <div class="circle">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#C49A2A" stroke-width="1.5"><path d="M8 22h8M12 11v11M5 3l1.5 8h11L19 3"/></svg>
+          </div>
+          <div class="card-caption"><h3>Coctelería de Autor</h3><p>Arte líquido con identidad propia</p></div>
+        </div>
+        <div class="card fade-up" onclick="openLb('Consultoría Gastronómica','Acompañamiento integral para proyectos de restauración: concepto, menú, costos y estrategia de marca.')">
+          <div class="circle">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#C49A2A" stroke-width="1.5"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+          </div>
+          <div class="card-caption"><h3>Consultoría</h3><p>Estrategia gastronómica integral</p></div>
+        </div>
+        <div class="card fade-up" onclick="openLb('Academia y Formación','Talleres, masterclasses y programas intensivos para grupos privados y profesionales culinarios.')">
+          <div class="circle">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#C49A2A" stroke-width="1.5"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+          </div>
+          <div class="card-caption"><h3>Academia</h3><p>Formación culinaria profesional</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PORTAFOLIO PREVIEW -->
+  <section class="sec" id="portafolio-preview">
+    <div class="fade-up">
+      <span class="label">Nuestras creaciones</span>
+      <h2>Portafolio</h2>
+      <div class="grid">
+        <div class="card" onclick="openLb('Cena de Gala Corporativa','Evento empresarial premium para 200 invitados con menú de autor de 6 tiempos.')">
+          <div class="circle" style="background:var(--crema-3);">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#C49A2A" stroke-width="1.5"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2z"/><path d="M12 6v6l4 2"/></svg>
+          </div>
+          <div class="card-caption"><h3>Cena Gala Corp.</h3><p>200 invitados · 6 tiempos</p></div>
+        </div>
+        <div class="card" onclick="openLb('Boda Premium','Catering personalizado con pastelería de autor y decoración premium para 350 invitados.')">
+          <div class="circle" style="background:var(--crema-3);">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#C49A2A" stroke-width="1.5"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/></svg>
+          </div>
+          <div class="card-caption"><h3>Boda Premium</h3><p>350 invitados · Menú autor</p></div>
+        </div>
+        <div class="card" onclick="openLb('Cóctel Diplomático','Recepción oficial en Embajada de Colombia en India. Gastronomía colombiana al mundo.')">
+          <div class="circle" style="background:var(--crema-3);">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#C49A2A" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 010 20M12 2a15.3 15.3 0 000 20"/></svg>
+          </div>
+          <div class="card-caption"><h3>Cóctel Diplomático</h3><p>Embajada Colombia · India</p></div>
+        </div>
+        <div class="card" onclick="openLb('Celebración Privada','Evento íntimo de aniversario con menú degustación de 7 tiempos y maridaje.')">
+          <div class="circle" style="background:var(--crema-3);">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#C49A2A" stroke-width="1.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          </div>
+          <div class="card-caption"><h3>Celebración Privada</h3><p>7 tiempos · Maridaje</p></div>
+        </div>
+      </div>
+      <div style="text-align:center;margin-top:40px;">
+        <button class="btn btn-ghost" onclick="goTo('portafolio')">Ver Portafolio Completo →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- VIAJES -->
+  <div class="viajes-banner fade-up" id="viajes">
+    <div style="position:relative;z-index:1;">
+      <span class="label">Gastronomía sin fronteras</span>
+      <h2 style="color:var(--crema);margin-bottom:16px;">Viajes Gastronómicos</h2>
+      <p style="color:rgba(253,250,245,0.65);max-width:540px;margin:0 auto 40px;">Experiencias culinarias alrededor del mundo con el sello de Les Clefs. Colombia, Europa, Asia y más.</p>
+      <button class="btn" style="background:var(--dorado);color:var(--crema);" onclick="openLb('Viajes Gastronómicos','Expediciones culinarias exclusivas que combinan alta cocina, cultura y paisajes únicos del mundo.')">Explorar Destinos</button>
+    </div>
+  </div>
+
+  <!-- OBSEQUIOS -->
+  <section class="sec" id="obsequios">
+    <div class="fade-up">
+      <span class="label">Detalles que enamoran</span>
+      <h2>Obsequios Gourmet</h2>
+      <p class="lead" style="margin-bottom:40px;">Packs curados con los mejores productos artesanales de Les Clefs Food Design.</p>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:24px;">
+        <div style="padding:28px;background:var(--crema-2);border-radius:var(--r);border:1px solid var(--crema-3);text-align:center;cursor:pointer;transition:transform var(--t),box-shadow var(--t);" onmouseover="this.style.transform='translateY(-4px)';this.style.boxShadow='0 8px 32px rgba(196,154,42,0.15)'" onmouseout="this.style.transform='';this.style.boxShadow=''">
+          <div style="font-family:var(--display);font-size:1.8rem;color:var(--dorado);margin-bottom:8px;">Pack Essential</div>
+          <div style="font-size:0.8rem;color:var(--gris-sua);margin-bottom:16px;">3 productos seleccionados</div>
+          <div style="font-family:var(--display);font-size:1.4rem;color:var(--carbon);">Desde $80.000</div>
+        </div>
+        <div style="padding:28px;background:var(--carbon);border-radius:var(--r);text-align:center;cursor:pointer;transition:transform var(--t);" onmouseover="this.style.transform='translateY(-4px)'" onmouseout="this.style.transform=''">
+          <div style="font-family:var(--display);font-size:1.8rem;color:var(--dorado);margin-bottom:8px;">Pack Gourmet</div>
+          <div style="font-size:0.8rem;color:rgba(253,250,245,0.55);margin-bottom:16px;">6 productos premium · Caja especial</div>
+          <div style="font-family:var(--display);font-size:1.4rem;color:var(--crema);">Desde $180.000</div>
+        </div>
+        <div style="padding:28px;background:var(--crema-2);border-radius:var(--r);border:1px solid var(--crema-3);text-align:center;cursor:pointer;transition:transform var(--t),box-shadow var(--t);" onmouseover="this.style.transform='translateY(-4px)';this.style.boxShadow='0 8px 32px rgba(196,154,42,0.15)'" onmouseout="this.style.transform='';this.style.boxShadow=''">
+          <div style="font-family:var(--display);font-size:1.8rem;color:var(--dorado);margin-bottom:8px;">Pack Signature</div>
+          <div style="font-size:0.8rem;color:var(--gris-sua);margin-bottom:16px;">10 productos · Personalizado</div>
+          <div style="font-family:var(--display);font-size:1.4rem;color:var(--carbon);">Desde $350.000</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONTACTO -->
+  <div class="sec-full" id="contacto">
+    <div class="sec-inner">
+      <div class="contact-wrap fade-up">
+        <div class="contact-info">
+          <span class="label">Hablemos</span>
+          <h2>Contacto</h2>
+          <p>¿Tienes un evento, proyecto o simplemente quieres conocer más sobre Les Clefs? Escríbenos.</p>
+          <div class="contact-links">
+            <div class="contact-link">
+              <svg viewBox="0 0 24 24" fill="none" stroke="#25D366" stroke-width="2"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.17 8.8 19.79 19.79 0 01.12 2.18 2 2 0 012.11 0h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.91 7.09a16 16 0 006 6l.45-.46a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16.92z"/></svg>
+              +57 315 773 9739 · WhatsApp
+            </div>
+            <div class="contact-link">
+              <svg viewBox="0 0 24 24" fill="none" stroke="#C49A2A" stroke-width="2"><rect x="2" y="3" width="20" height="18" rx="2"/><path d="M16 8.56C14.93 7.56 13.54 7 12 7a7 7 0 100 10c1.54 0 2.93-.56 4-1.56"/><path d="M15 12H3M12 9l3 3-3 3"/></svg>
+              @juanantoniochefdisenador · Instagram
+            </div>
+            <div class="contact-link">
+              <svg viewBox="0 0 24 24" fill="none" stroke="#1877F2" stroke-width="2"><path d="M18 2h-3a5 5 0 00-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 011-1h3z"/></svg>
+              Les Clefs Food Design · Facebook
+            </div>
+          </div>
+        </div>
+        <form onsubmit="return false;">
+          <div class="field-wrap">
+            <label>Nombre completo</label>
+            <input type="text" placeholder="Tu nombre">
+          </div>
+          <div class="field-wrap">
+            <label>Correo electrónico</label>
+            <input type="email" placeholder="tu@correo.com">
+          </div>
+          <div class="field-wrap">
+            <label>Mensaje</label>
+            <textarea placeholder="Cuéntanos sobre tu evento o proyecto..."></textarea>
+          </div>
+          <button class="btn btn-principal" type="submit" style="width:100%;justify-content:center;">Enviar Mensaje</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- FOOTER HOME -->
+  <footer>
+    <p>&copy; 2026 <span>Les Clefs Food Design</span> &nbsp;·&nbsp; Chef Juan Antonio Gómez &nbsp;·&nbsp; Bogotá, Colombia</p>
+  </footer>
+</div>
+
+<!-- ══════════════════════════════════
+     SCREEN: PORTAFOLIO
+══════════════════════════════════════ -->
+<div class="screen" id="screen-portafolio">
+  <div class="page-hero">
+    <span class="label">Nuestras Creaciones</span>
+    <h2 style="text-align:center;">Portafolio</h2>
+    <em style="font-family:var(--display);font-size:1.2rem;color:var(--gris-sua);font-style:italic;display:block;margin-top:8px;">"Cada plato, una historia. Cada evento, un recuerdo."</em>
+  </div>
+
+  <section class="sec">
+    <span class="label">Celebraciones exclusivas</span>
+    <h2>Eventos y Catering</h2>
+    <div class="grid">
+      <div class="card fade-up" onclick="openLb('Cena de Gala Corporativa','Evento empresarial premium para 200 invitados con menú de autor de 6 tiempos. Vajilla importada, servicio de mesa certificado y coordinación completa.')">
+        <div class="circle"><svg viewBox="0 0 24 24" fill="none" stroke="#C49A2A" stroke-width="1.5"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg></div>
+        <div class="card-caption"><h3>Cena de Gala</h3><p>200 invitados · 6 tiempos</p></div>
+      </div>
+      <div class="card fade-up" onclick="openLb('Boda Premium','Catering personalizado, pastelería de autor y decoración para 350 invitados. Coordinación total del evento.')">
+        <div class="circle"><svg viewBox="0 0 24 24" fill="none" stroke="#C49A2A" stroke-width="1.5"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/></svg></div>
+        <div class="card-caption"><h3>Boda Premium</h3><p>350 invitados · Catering autor</p></div>
+      </div>
+      <div class="card fade-up" onclick="openLb('Cóctel Diplomático','Recepción oficial en Embajada de Colombia en India. Gastronomía colombiana representada al más alto nivel.')">
+        <div class="circle"><svg viewBox="0 0 24 24" fill="none" stroke="#C49A2A" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 010 20"/></svg></div>
+        <div class="card-caption"><h3>Cóctel Diplomático</h3><p>Embajada · India</p></div>
+      </div>
+      <div class="card fade-up" onclick="openLb('Celebración Privada','Evento íntimo de aniversario con menú degustación de 7 tiempos y maridaje de vinos seleccionados.')">
+        <div class="circle"><svg viewBox="0 0 24 24" fill="none" stroke="#C49A2A" stroke-width="1.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div>
+        <div class="card-caption"><h3>Celebración Privada</h3><p>7 tiempos · Maridaje</p></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="sec-full">
+    <div class="sec-inner">
+      <span class="label">Arte líquido</span>
+      <h2>Coctelería de Autor</h2>
+      <div class="grid">
+        <div class="card fade-up" onclick="openLb('Laboratorio de Mixología','Taller interactivo itinerante con cócteles de autor e ingredientes botánicos colombianos.')">
+          <div class="circle"><svg viewBox="0 0 24 24" fill="none" stroke="#C49A2A" stroke-width="1.5"><path d="M8 22h8M12 11v11M5 3l1.5 8h11L19 3"/></svg></div>
+          <div class="card-caption"><h3>Lab Mixología</h3><p>Cócteles botánicos colombianos</p></div>
+        </div>
+        <div class="card fade-up" onclick="openLb('Barra Temática','Concepto de barra personalizada con cócteles signature exclusivos para evento corporativo.')">
+          <div class="circle"><svg viewBox="0 0 24 24" fill="none" stroke="#C49A2A" stroke-width="1.5"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg></div>
+          <div class="card-caption"><h3>Barra Temática</h3><p>Cócteles signature exclusivos</p></div>
+        </div>
+        <div class="card fade-up" onclick="openLb('Masterclass Coctelería','Sesión magistral de mixología para grupo selecto con diploma de competencias.')">
+          <div class="circle"><svg viewBox="0 0 24 24" fill="none" stroke="#C49A2A" stroke-width="1.5"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/></svg></div>
+          <div class="card-caption"><h3>Masterclass</h3><p>Diploma de competencias</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <section class="sec" style="text-align:center;padding-bottom:80px;">
+    <em style="font-family:var(--display);font-size:1.3rem;color:var(--gris-txt);font-style:italic;display:block;margin-bottom:36px;">"¿Listo para crear algo extraordinario juntos?"</em>
+    <div class="cta-row">
+      <button class="btn btn-principal" onclick="scrollTo_('#contacto');goTo('home')">Solicitar Cotización</button>
+      <button class="btn btn-ghost" onclick="goTo('home')">← Volver al Inicio</button>
+    </div>
+  </section>
+  <footer><p>&copy; 2026 <span>Les Clefs Food Design</span> &nbsp;·&nbsp; Chef Juan Antonio Gómez &nbsp;·&nbsp; Bogotá, Colombia</p></footer>
+</div>
+
+<!-- ══════════════════════════════════
+     SCREEN: SERVICIOS
+══════════════════════════════════════ -->
+<div class="screen" id="screen-servicios">
+  <div class="page-hero">
+    <span class="label">Todo lo que necesitas</span>
+    <h2 style="text-align:center;">Servicios Especializados</h2>
+    <p style="text-align:center;max-width:540px;margin:16px auto 0;color:var(--gris-sua);">Cada proyecto con el sello de excelencia de Les Clefs Food Design.</p>
+  </div>
+
+  <section class="sec">
+    <span class="label">Celebraciones</span>
+    <h2>Eventos y Celebraciones</h2>
+    <div class="svc-list">
+      <div class="svc-item">
+        <div class="svc-header" onclick="toggleSvc(this)">
+          <div class="svc-hl"><span class="svc-num">01</span><h3>Catering y Eventos Exclusivos</h3></div>
+          <svg class="svc-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+        </div>
+        <div class="svc-body"><div class="svc-body-inner">
+          <p>Servicio impecable para bodas, aniversarios y eventos corporativos. Menús personalizados de alta cocina para 20 a 500+ invitados.</p>
+          <ul><li>Menús degustación de alta cocina</li><li>Buffet gourmet y cocina en vivo</li><li>Pastelería y panadería artesanal</li><li>Coordinación completa del evento</li></ul>
+        </div></div>
+      </div>
+      <div class="svc-item">
+        <div class="svc-header" onclick="toggleSvc(this)">
+          <div class="svc-hl"><span class="svc-num">02</span><h3>Coctelería de Autor</h3></div>
+          <svg class="svc-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+        </div>
+        <div class="svc-body"><div class="svc-body-inner">
+          <p>Mixología creativa con barra móvil completamente equipada.</p>
+          <ul><li>Cócteles signature personalizados</li><li>Barra móvil premium</li><li>Bartenders certificados</li><li>Ingredientes botánicos artesanales</li></ul>
+        </div></div>
+      </div>
+      <div class="svc-item">
+        <div class="svc-header" onclick="toggleSvc(this)">
+          <div class="svc-hl"><span class="svc-num">03</span><h3>Diseño de Ambientes</h3></div>
+          <svg class="svc-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+        </div>
+        <div class="svc-body"><div class="svc-body-inner">
+          <p>Conceptualización y transformación de espacios en escenarios perfectos para celebraciones inolvidables.</p>
+          <ul><li>Concepto visual completo</li><li>Mobiliario y decoración temática</li><li>Iluminación ambiental profesional</li><li>Montaje y desmontaje incluido</li></ul>
+        </div></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="sec-full">
+    <div class="sec-inner">
+      <span class="label">Empresas</span>
+      <h2>Consultoría Empresarial</h2>
+      <div class="svc-list">
+        <div class="svc-item">
+          <div class="svc-header" onclick="toggleSvc(this)">
+            <div class="svc-hl"><span class="svc-num">01</span><h3>Consultoría Integral de Negocios</h3></div>
+            <svg class="svc-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+          </div>
+          <div class="svc-body"><div class="svc-body-inner">
+            <p>De la idea a la operación: acompañamiento completo para proyectos gastronómicos de alto nivel.</p>
+            <ul><li>Análisis de viabilidad</li><li>Diseño de concepto gastronómico</li><li>Optimización de costos</li><li>Estrategia de lanzamiento</li></ul>
+          </div></div>
+        </div>
+        <div class="svc-item">
+          <div class="svc-header" onclick="toggleSvc(this)">
+            <div class="svc-hl"><span class="svc-num">02</span><h3>Diseño de Menús y Experiencias</h3></div>
+            <svg class="svc-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+          </div>
+          <div class="svc-body"><div class="svc-body-inner">
+            <p>Propuestas culinarias innovadoras que reflejan la identidad de su establecimiento.</p>
+            <ul><li>Desarrollo de carta completa</li><li>Ingeniería de menús (food cost)</li><li>Fichas técnicas y estandarización</li><li>Menús estacionales y especiales</li></ul>
+          </div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <section class="sec" style="text-align:center;padding-bottom:80px;">
+    <em style="font-family:var(--display);font-size:1.3rem;color:var(--gris-txt);font-style:italic;display:block;margin-bottom:36px;">"Cada evento es una obra de arte efímera"</em>
+    <div class="cta-row">
+      <button class="btn btn-principal" onclick="scrollTo_('#contacto');goTo('home')">Solicitar Cotización</button>
+      <button class="btn btn-ghost" onclick="goTo('home')">← Volver al Inicio</button>
+    </div>
+  </section>
+  <footer><p>&copy; 2026 <span>Les Clefs Food Design</span> &nbsp;·&nbsp; Chef Juan Antonio Gómez &nbsp;·&nbsp; Bogotá, Colombia</p></footer>
+</div>
+
+<!-- ══ LIGHTBOX ══ -->
+<div class="lightbox" id="lb" onclick="closeLb(event)">
+  <div class="lb-box">
+    <button class="lb-close" onclick="closeLb()">✕</button>
+    <div class="lb-icon">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#C49A2A" stroke-width="1.5"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2z"/><path d="M12 8v4l3 3"/></svg>
+    </div>
+    <h3 id="lb-title"></h3>
+    <p id="lb-text"></p>
+    <button class="btn btn-principal" style="margin-top:24px;width:100%;justify-content:center;" onclick="scrollTo_('#contacto');goTo('home');closeLb()">Solicitar Cotización</button>
+  </div>
+</div>
+
+<!-- ══ SOCIAL BUTTONS ══ -->
+<div class="socials">
+  <div class="soc soc-wa" title="WhatsApp">
+    <svg viewBox="0 0 512 512"><path d="M256.064 87.456c-93.088 0-168.768 75.68-168.768 168.768 0 29.216 7.52 57.76 21.856 83.232l-23.232 84.768 86.88-22.784c24.416 13.28 51.936 20.256 80.192 20.256 93.088 0 168.768-75.68 168.768-168.768S349.12 87.456 256.064 87.456zm98.976 241.12c-4.128 11.648-23.936 22.496-32.832 23.36-8.64.832-16.32 3.936-55.008-11.456-46.848-18.624-77.088-66.272-79.424-69.344-2.304-3.072-19.008-25.312-19.008-48.256 0-22.944 12-34.176 16.256-38.848 4.256-4.672 9.28-5.824 12.384-5.824 3.104 0 6.208.032 8.928.16 2.88.128 6.72-1.088 10.496 8 3.84 9.248 13.088 31.968 14.24 34.304 1.152 2.336 1.92 5.056.384 8.16-1.536 3.136-2.304 5.088-4.64 7.872-2.336 2.784-4.896 6.208-6.976 8.352-2.304 2.336-4.704 4.864-2.016 9.504 2.688 4.608 11.968 19.744 25.696 32 17.664 15.712 32.576 20.608 37.152 22.944 4.576 2.336 7.232 1.952 9.888-1.152 2.656-3.104 11.392-13.28 14.432-17.856 3.04-4.576 6.08-3.808 10.24-2.304 4.192 1.536 26.496 12.512 31.04 14.784 4.544 2.304 7.584 3.424 8.704 5.344 1.152 1.952 1.152 11.168-2.56 21.952z"/></svg>
+  </div>
+  <div class="soc soc-ig" title="Instagram">
+    <svg viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
+  </div>
+  <div class="soc soc-fb" title="Facebook">
+    <svg viewBox="0 0 24 24"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
+  </div>
+</div>
+
+<script>
+'use strict';
+
+/* ── NAVIGATION ─────────────────── */
+function goTo(screen) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  const el = document.getElementById('screen-' + screen);
+  if (el) { el.classList.add('active'); window.scrollTo({top:0,behavior:'smooth'}); }
+  // re-trigger fade-ups
+  setTimeout(() => observeFades(), 100);
+}
+
+function scrollTo_(id) {
+  goTo('home');
+  setTimeout(() => {
+    const el = document.querySelector(id);
+    if (el) el.scrollIntoView({behavior:'smooth', block:'start'});
+  }, 80);
+}
+
+/* ── HEADER SCROLL ───────────────── */
+window.addEventListener('scroll', () => {
+  document.getElementById('hdr').classList.toggle('scrolled', window.scrollY > 50);
+}, {passive:true});
+
+/* ── HAMBURGER ───────────────────── */
+function toggleMenu() {
+  document.getElementById('ham').classList.toggle('open');
+  document.getElementById('panel').classList.toggle('open');
+  document.getElementById('overlay').classList.toggle('show');
+}
+function closeMenu() {
+  document.getElementById('ham').classList.remove('open');
+  document.getElementById('panel').classList.remove('open');
+  document.getElementById('overlay').classList.remove('show');
+}
+
+/* ── ACCORDION ───────────────────── */
+function toggleSvc(hdr) {
+  const item = hdr.closest('.svc-item');
+  const isOpen = item.classList.contains('open');
+  document.querySelectorAll('.svc-item.open').forEach(i => i.classList.remove('open'));
+  if (!isOpen) item.classList.add('open');
+}
+
+/* ── LIGHTBOX ────────────────────── */
+function openLb(title, text) {
+  document.getElementById('lb-title').textContent = title;
+  document.getElementById('lb-text').textContent = text;
+  document.getElementById('lb').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+function closeLb(e) {
+  if (e && e.target !== document.getElementById('lb')) return;
+  document.getElementById('lb').classList.remove('open');
+  document.body.style.overflow = '';
+}
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { document.getElementById('lb').classList.remove('open'); document.body.style.overflow=''; } });
+
+/* ── FADE-UP ─────────────────────── */
+function observeFades() {
+  const obs = new IntersectionObserver(entries => {
+    entries.forEach(en => { if (en.isIntersecting) { en.target.classList.add('vis'); obs.unobserve(en.target); } });
+  }, { threshold: 0.05 });
+  document.querySelectorAll('.fade-up:not(.vis)').forEach(el => obs.observe(el));
+}
+observeFades();
+</script>
+</body>
+</html>
